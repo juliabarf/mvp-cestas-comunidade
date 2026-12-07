@@ -1,0 +1,63 @@
+# Cestas da Comunidade
+
+Sistema simples para cadastrar as famílias atendidas por um projeto de cestas
+básicas e registrar cada entrega. Feito para ser fácil de rodar e de manter por
+voluntários.
+
+## O que ele faz
+
+- Cadastro de famílias (responsável, contato, endereço, número de moradores e crianças)
+- Busca por nome, bairro ou telefone
+- Registro do histórico de cestas entregues a cada família
+- Marcar famílias como inativas sem perder o histórico
+- Exportação da lista em CSV (abre no Excel e no Google Planilhas)
+- Acesso protegido por senha
+
+## Como rodar
+
+Requer Python 3.10 ou superior.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # no Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+export APP_PASSWORD="escolha-uma-senha"     # no Windows: set APP_PASSWORD=...
+export SECRET_KEY="uma-frase-longa-e-aleatoria"
+python app.py
+```
+
+Abra http://127.0.0.1:5000 e entre com a senha definida. Se `APP_PASSWORD`
+não for definida, a senha padrão é `cestas123`. **Troque antes de usar com
+dados reais.**
+
+Os dados ficam no arquivo `cestas.db` (SQLite), criado automaticamente.
+Faça cópias dele com frequência.
+
+## Privacidade (LGPD)
+
+O sistema guarda dados pessoais de pessoas em situação de vulnerabilidade.
+
+- Colete só o necessário. O campo de documento é opcional.
+- Não publique o arquivo `cestas.db` nem o CSV exportado (o `.gitignore` já bloqueia `*.db`).
+- Limite quem conhece a senha e troque-a quando um voluntário sair.
+- Se for colocar na internet, use HTTPS.
+
+## Estrutura
+
+```
+app.py            rotas e banco de dados
+templates/        páginas HTML
+static/style.css  estilos
+```
+
+## Ideias para evoluir
+
+- Vários usuários com login individual
+- Relatório mensal de cestas entregues por bairro
+- Controle de estoque de cestas
+- Lista de espera
+
+## Licença
+
+MIT

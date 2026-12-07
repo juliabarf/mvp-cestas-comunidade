@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="caixa">
+  <h1>{{ titulo }}</h1>
+  <form method="post">
+    <label>Nome do responsável
+      <input name="responsavel" value="{{ familia.responsavel or '' }}" required>
+    </label>
+    <div class="duas">
+      <label>CPF ou outro documento (opcional)
+        <input name="documento" value="{{ familia.documento or '' }}">
+      </label>
+      <label>Telefone
+        <input name="telefone" type="tel" value="{{ familia.telefone or '' }}">
+      </label>
+    </div>
+    <div class="duas">
+      <label>Endereço
+        <input name="endereco" value="{{ familia.endereco or '' }}">
+      </label>
+      <label>Bairro
+        <input name="bairro" value="{{ familia.bairro or '' }}">
+      </label>
+    </div>
+    <div class="duas">
+      <label>Pessoas na casa
+        <input name="moradores" type="number" min="1" value="{{ familia.moradores or 1 }}">
+      </label>
+      <label>Crianças (até 12 anos)
+        <input name="criancas" type="number" min="0" value="{{ familia.criancas or 0 }}">
+      </label>
+    </div>
+    <label>Observações
+      <textarea name="observacoes" rows="3">{{ familia.observacoes or '' }}</textarea>
+    </label>
+    <div class="acoes">
+      <button type="submit">Salvar</button>
+      <a class="botao secundario" href="{{ url_for('index') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

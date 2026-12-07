@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Famílias <span class="contagem">{{ total }} ativas</span></h1>
+  <a class="botao" href="{{ url_for('nova') }}">Cadastrar família</a>
+</div>
+
+<form class="filtros" method="get">
+  <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome, bairro ou telefone">
+  <select name="mostrar" aria-label="Situação">
+    <option value="ativas" {{ 'selected' if mostrar == 'ativas' }}>Ativas</option>
+    <option value="inativas" {{ 'selected' if mostrar == 'inativas' }}>Inativas</option>
+    <option value="todas" {{ 'selected' if mostrar == 'todas' }}>Todas</option>
+  </select>
+  <button type="submit">Buscar</button>
+</form>
+
+{% if familias %}
+<div class="rolagem">
+<table>
+  <thead>
+    <tr><th>Responsável</th><th>Bairro</th><th>Telefone</th><th>Moradores</th><th>Última cesta</th></tr>
+  </thead>
+  <tbody>
+  {% for f in familias %}
+    <tr>
+      <td><a href="{{ url_for('detalhe', familia_id=f.id) }}">{{ f.responsavel }}</a>
+          {% if not f.ativa %}<span class="selo">inativa</span>{% endif %}</td>
+      <td>{{ f.bairro or '' }}</td>
+      <td>{{ f.telefone or '' }}</td>
+      <td>{{ f.moradores }}{% if f.criancas %} ({{ f.criancas }} crianças){% endif %}</td>
+      <td>{{ f.ultima_entrega or 'Nenhuma' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhuma família encontrada. Cadastre a primeira em "Cadastrar família".</p>
+{% endif %}
+{% endblock %}

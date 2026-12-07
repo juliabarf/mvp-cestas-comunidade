@@ -1,0 +1,81 @@
+:root {
+  --fundo: #f6f4ef;
+  --superficie: #ffffff;
+  --texto: #1f2a24;
+  --suave: #5d6b63;
+  --linha: #dcd8cd;
+  --verde: #2f6b4f;
+  --verde-escuro: #234f3b;
+  --erro: #a63a2b;
+  --ok-fundo: #e3efe8;
+  --erro-fundo: #f6e2de;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #17201b; --superficie: #1f2a24; --texto: #ecefe9; --suave: #a3b0a8;
+    --linha: #34433a; --verde: #6fbf98; --verde-escuro: #8fd3b0; --erro: #e58a7b;
+    --ok-fundo: #25382e; --erro-fundo: #3d2622;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto);
+  font: 16px/1.5 Georgia, "Times New Roman", serif; }
+h1, h2, .marca, th, button, .botao, label, nav a {
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+.topo { display: flex; justify-content: space-between; align-items: center;
+  padding: .9rem 1.5rem; background: var(--verde-escuro); color: #fff; }
+.topo a { color: #fff; text-decoration: none; }
+.marca { font-weight: 700; font-size: 1.1rem; }
+nav { display: flex; gap: 1.2rem; font-size: .95rem; }
+main { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
+.contagem { font-size: .9rem; color: var(--suave); font-weight: 400; margin-left: .5rem; }
+.cabecalho { display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.caixa { background: var(--superficie); border: 1px solid var(--linha);
+  border-radius: 6px; padding: 1.2rem; margin-bottom: 1.2rem; }
+.estreita { max-width: 24rem; margin: 3rem auto; }
+label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .9rem; }
+input, select, textarea { display: block; width: 100%; margin-top: .25rem; padding: .55rem .6rem;
+  font: inherit; color: inherit; background: var(--fundo); border: 1px solid var(--linha);
+  border-radius: 4px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+button, .botao { display: inline-block; padding: .55rem 1rem; font-size: .95rem; font-weight: 600;
+  color: #fff; background: var(--verde-escuro); border: 0; border-radius: 4px;
+  cursor: pointer; text-decoration: none; }
+button:hover, .botao:hover { background: var(--verde); }
+.secundario { background: transparent; color: var(--verde-escuro);
+  border: 1px solid var(--verde-escuro); }
+.secundario:hover { background: var(--ok-fundo); }
+.perigo { background: var(--erro); }
+.perigo:hover { background: var(--erro); filter: brightness(.9); }
+.pequeno { padding: .25rem .6rem; font-size: .8rem; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.linha { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+.linha label { margin-bottom: 0; }
+.linha .cresce { flex: 1; min-width: 10rem; }
+.acoes { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+.filtros { display: flex; gap: .6rem; margin-bottom: 1rem; }
+.filtros input { margin: 0; flex: 1; }
+.filtros select { margin: 0; width: auto; }
+.rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--superficie);
+  border: 1px solid var(--linha); }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--linha); }
+th { font-size: .85rem; color: var(--suave); }
+td a { color: var(--verde-escuro); font-weight: 600; }
+dl { display: grid; grid-template-columns: 11rem 1fr; gap: .4rem 1rem; margin: 0; }
+dt { color: var(--suave); } dd { margin: 0; }
+.selo { font-size: .75rem; padding: .1rem .5rem; border: 1px solid var(--linha);
+  border-radius: 99px; color: var(--suave); font-family: sans-serif; }
+.aviso { padding: .7rem 1rem; border-radius: 4px; margin: 0 0 1rem; }
+.aviso.ok { background: var(--ok-fundo); }
+.aviso.erro { background: var(--erro-fundo); }
+.vazio { color: var(--suave); padding: 1rem 0; }
+@media (max-width: 600px) {
+  .duas { grid-template-columns: 1fr; }
+  dl { grid-template-columns: 1fr; }
+  dd { margin-bottom: .5rem; }
+}

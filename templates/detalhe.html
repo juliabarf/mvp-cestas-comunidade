@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{{ familia.responsavel }}
+    {% if not familia.ativa %}<span class="selo">inativa</span>{% endif %}</h1>
+  <a class="botao secundario" href="{{ url_for('editar', familia_id=familia.id) }}">Editar</a>
+</div>
+
+<section class="caixa">
+  <dl>
+    <dt>Telefone</dt><dd>{{ familia.telefone or '—' }}</dd>
+    <dt>Documento</dt><dd>{{ familia.documento or '—' }}</dd>
+    <dt>Endereço</dt><dd>{{ familia.endereco or '—' }}{% if familia.bairro %}, {{ familia.bairro }}{% endif %}</dd>
+    <dt>Pessoas na casa</dt><dd>{{ familia.moradores }} ({{ familia.criancas }} crianças)</dd>
+    <dt>Cadastrada em</dt><dd>{{ familia.criada_em }}</dd>
+    <dt>Observações</dt><dd>{{ familia.observacoes or '—' }}</dd>
+  </dl>
+</section>
+
+<section class="caixa">
+  <h2>Registrar entrega de cesta</h2>
+  <form method="post" action="{{ url_for('registrar_entrega', familia_id=familia.id) }}" class="linha">
+    <label>Data <input type="date" name="data" value="{{ hoje }}"></label>
+    <label class="cresce">Observação <input name="observacao"></label>
+    <button type="submit">Registrar entrega</button>
+  </form>
+
+  {% if entregas %}
+  <table>
+    <thead><tr><th>Data</th><th>Observação</th><th></th></tr></thead>
+    <tbody>
+    {% for e in entregas %}
+      <tr>
+        <td>{{ e.data }}</td><td>{{ e.observacao or '' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('excluir_entrega', entrega_id=e.id) }}"
+                onsubmit="return confirm('Excluir este registro de entrega?')">
+            <button class="perigo pequeno" type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vazio">Nenhuma cesta entregue até agora.</p>
+  {% endif %}
+</section>
+
+<section class="acoes">
+  <form method="post" action="{{ url_for('alternar_ativa', familia_id=familia.id) }}">
+    <button class="secundario" type="submit">{{ 'Marcar como inativa' if familia.ativa else 'Reativar família' }}</button>
+  </form>
+  <form method="post" action="{{ url_for('excluir', familia_id=familia.id) }}"
+        onsubmit="return confirm('Excluir esta família e todo o histórico de entregas?')">
+    <button class="perigo" type="submit">Excluir cadastro</button>
+  </form>
+</section>
+{% endblock %}

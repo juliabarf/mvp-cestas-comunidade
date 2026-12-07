@@ -3,56 +3,23 @@ import csv
 import io
 import os
 import re
-import sqlite3
 from datetime import date
 from functools import wraps
 
-from flask import (Flask, Response, flash, g, redirect, render_template,
-                   request, session, url_for)
+from flask import (Flask, Response, abort, flash, redirect, render_template, request,
+                   session, url_for)
+
+from db import close_db, get_db
+import seguranca
+from validacao import data_iso, ler_familia, ler_observacao
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "troque-esta-chave")
-DATABASE = os.environ.get("DATABASE", "cestas.db")
-APP_PASSWORD = os.environ.get("APP_PASSWORD", "cestas123")
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS familias (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    responsavel TEXT NOT NULL,
-    documento TEXT,
-    telefone TEXT,
-    endereco TEXT,
-    bairro TEXT,
-    moradores INTEGER NOT NULL DEFAULT 1,
-    criancas INTEGER NOT NULL DEFAULT 0,
-    observacoes TEXT,
-    ativa INTEGER NOT NULL DEFAULT 1,
-    criada_em TEXT NOT NULL DEFAULT (date('now'))
-);
-CREATE TABLE IF NOT EXISTS entregas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    familia_id INTEGER NOT NULL REFERENCES familias(id) ON DELETE CASCADE,
-    data TEXT NOT NULL,
-    observacao TEXT
-);
-"""
-
-
-def get_db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
-        g.db.executescript(SCHEMA)
-    return g.db
-
-
-@app.teardown_appcontext
-def close_db(_exc):
-    db = g.pop("db", None)
-    if db is not None:
-        db.close()
-
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", seguranca.CHAVE_PADRAO)
+app.config["DATABASE"] = os.environ.get("DATABASE", "cestas.db")
+app.teardown_appcontext(close_db)
+APP_PASSWORD = os.environ.get("APP_PASSWORD", seguranca.SENHA_PADRAO)
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SEGURO") == "1"
+seguranca.init_app(app, APP_PASSWORD, app.config["SECRET_KEY"])
 
 def login_required(view):
     @wraps(view)
@@ -63,29 +30,11 @@ def login_required(view):
     return wrapped
 
 
-def ler_formulario():
-    f = request.form
-    def inteiro(nome, minimo):
-        try:
-            return max(minimo, int(f.get(nome, minimo)))
-        except ValueError:
-            return minimo
-    return {
-        "responsavel": f.get("responsavel", "").strip(),
-        "documento": f.get("documento", "").strip(),
-        "telefone": f.get("telefone", "").strip(),
-        "endereco": f.get("endereco", "").strip(),
-        "bairro": f.get("bairro", "").strip(),
-        "moradores": inteiro("moradores", 1),
-        "criancas": inteiro("criancas", 0),
-        "observacoes": f.get("observacoes", "").strip(),
-    }
-
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if request.form.get("senha") == APP_PASSWORD:
+        if seguranca.comparar(request.form.get("senha", ""), APP_PASSWORD):
+            session.clear()
             session["logado"] = True
             return redirect(url_for("index"))
         flash("Senha incorreta. Tente novamente.", "erro")
@@ -128,7 +77,7 @@ def index():
 @login_required
 def nova():
     if request.method == "POST":
-        dados = ler_formulario()
+        dados = ler_familia(request.form)
         if not dados["responsavel"]:
             flash("Informe o nome do responsável.", "erro")
             return render_template("form.html", familia=dados, titulo="Nova família")
@@ -169,7 +118,7 @@ def editar(familia_id):
     if familia is None:
         return redirect(url_for("index"))
     if request.method == "POST":
-        dados = ler_formulario()
+        dados = ler_familia(request.form)
         if not dados["responsavel"]:
             flash("Informe o nome do responsável.", "erro")
             return render_template("form.html", familia=dados, titulo="Editar família")
@@ -207,10 +156,15 @@ def excluir(familia_id):
 @app.post("/familias/<int:familia_id>/entregas")
 @login_required
 def registrar_entrega(familia_id):
-    data = request.form.get("data") or date.today().isoformat()
     db = get_db()
+    if db.execute("SELECT 1 FROM familias WHERE id = ?", (familia_id,)).fetchone() is None:
+        abort(404)
+    data = data_iso(request.form.get("data", "").strip())
+    if data is None:
+        flash("Data inválida. Use o formato AAAA-MM-DD.", "erro")
+        return redirect(url_for("detalhe", familia_id=familia_id))
     db.execute("INSERT INTO entregas (familia_id, data, observacao) VALUES (?, ?, ?)",
-               (familia_id, data, request.form.get("observacao", "").strip()))
+               (familia_id, data, ler_observacao(request.form)))
     db.commit()
     flash("Entrega registrada.", "ok")
     return redirect(url_for("detalhe", familia_id=familia_id))

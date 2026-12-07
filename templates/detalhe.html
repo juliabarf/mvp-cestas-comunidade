@@ -20,6 +20,7 @@
 <section class="caixa">
   <h2>Registrar entrega de cesta</h2>
   <form method="post" action="{{ url_for('registrar_entrega', familia_id=familia.id) }}" class="linha">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Data <input type="date" name="data" value="{{ hoje }}"></label>
     <label class="cresce">Observação <input name="observacao"></label>
     <button type="submit">Registrar entrega</button>
@@ -35,6 +36,7 @@
         <td>
           <form method="post" action="{{ url_for('excluir_entrega', entrega_id=e.id) }}"
                 onsubmit="return confirm('Excluir este registro de entrega?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="perigo pequeno" type="submit">Excluir</button>
           </form>
         </td>
@@ -49,10 +51,12 @@
 
 <section class="acoes">
   <form method="post" action="{{ url_for('alternar_ativa', familia_id=familia.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="secundario" type="submit">{{ 'Marcar como inativa' if familia.ativa else 'Reativar família' }}</button>
   </form>
   <form method="post" action="{{ url_for('excluir', familia_id=familia.id) }}"
         onsubmit="return confirm('Excluir esta família e todo o histórico de entregas?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="perigo" type="submit">Excluir cadastro</button>
   </form>
 </section>

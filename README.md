@@ -54,10 +54,22 @@ O sistema guarda dados pessoais de pessoas em situação de vulnerabilidade.
 - Limite quem conhece a senha e troque-a quando um voluntário sair.
 - Se for colocar na internet, use HTTPS.
 
+## Segurança
+
+- Proteção contra CSRF em todos os formulários que alteram dados
+- Senha comparada em tempo constante; sessão renovada no login
+- Cookie de sessão `HttpOnly` e `SameSite=Lax` (defina `COOKIE_SEGURO=1` ao usar HTTPS)
+- Consultas SQL parametrizadas e HTML escapado automaticamente nos templates
+- Datas validadas e tamanho dos campos limitado
+- Aviso no log quando a senha ou a chave padrão estão em uso
+
 ## Estrutura
 
 ```
-app.py            rotas e banco de dados
+app.py            rotas
+db.py             conexão com o SQLite e schema
+validacao.py      leitura e validação dos formulários
+seguranca.py      CSRF, sessão e avisos de configuração
 templates/        páginas HTML
 static/style.css  estilos
 tests/            testes automatizados (pytest)

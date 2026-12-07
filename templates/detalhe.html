@@ -11,7 +11,7 @@
     <dt>Telefone</dt><dd>{{ familia.telefone or '—' }}</dd>
     <dt>Documento</dt><dd>{{ familia.documento or '—' }}</dd>
     <dt>Endereço</dt><dd>{{ familia.endereco or '—' }}{% if familia.bairro %}, {{ familia.bairro }}{% endif %}</dd>
-    <dt>Pessoas na casa</dt><dd>{{ familia.moradores }} ({{ familia.criancas }} crianças)</dd>
+    <dt>Pessoas na casa</dt><dd>{{ familia.moradores }} {{ 'pessoa' if familia.moradores == 1 else 'pessoas' }} ({{ familia.criancas }} {{ 'criança' if familia.criancas == 1 else 'crianças' }})</dd>
     <dt>Cadastrada em</dt><dd>{{ familia.criada_em }}</dd>
     <dt>Observações</dt><dd>{{ familia.observacoes or '—' }}</dd>
   </dl>

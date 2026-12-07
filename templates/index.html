@@ -28,7 +28,7 @@
           {% if not f.ativa %}<span class="selo">inativa</span>{% endif %}</td>
       <td>{{ f.bairro or '' }}</td>
       <td>{{ f.telefone or '' }}</td>
-      <td>{{ f.moradores }}{% if f.criancas %} ({{ f.criancas }} crianças){% endif %}</td>
+      <td>{{ f.moradores }}{% if f.criancas %} ({{ f.criancas }} {{ 'criança' if f.criancas == 1 else 'crianças' }}){% endif %}</td>
       <td>{{ f.ultima_entrega or 'Nenhuma' }}</td>
     </tr>
   {% endfor %}

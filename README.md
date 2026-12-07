@@ -10,6 +10,7 @@ voluntários.
 - Busca por nome, bairro ou telefone
 - Registro do histórico de cestas entregues a cada família
 - Marcar famílias como inativas sem perder o histórico
+- Relatório mensal de cestas entregues por bairro
 - Exportação da lista em CSV (abre no Excel e no Google Planilhas)
 - Acesso protegido por senha
 
@@ -34,6 +35,16 @@ dados reais.**
 Os dados ficam no arquivo `cestas.db` (SQLite), criado automaticamente.
 Faça cópias dele com frequência.
 
+## Testes
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+Os testes usam um banco temporário e não mexem no seu `cestas.db`. Eles também
+rodam automaticamente no GitHub a cada push (aba Actions).
+
 ## Privacidade (LGPD)
 
 O sistema guarda dados pessoais de pessoas em situação de vulnerabilidade.
@@ -49,12 +60,12 @@ O sistema guarda dados pessoais de pessoas em situação de vulnerabilidade.
 app.py            rotas e banco de dados
 templates/        páginas HTML
 static/style.css  estilos
+tests/            testes automatizados (pytest)
 ```
 
 ## Ideias para evoluir
 
 - Vários usuários com login individual
-- Relatório mensal de cestas entregues por bairro
 - Controle de estoque de cestas
 - Lista de espera
 

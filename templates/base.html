@@ -11,6 +11,7 @@
     <a class="marca" href="{{ url_for('index') }}">Cestas da Comunidade</a>
     {% if session.get('logado') %}
     <nav>
+      <a href="{{ url_for('relatorio') }}">Relatório mensal</a>
       <a href="{{ url_for('exportar') }}">Exportar CSV</a>
       <a href="{{ url_for('sair') }}">Sair</a>
     </nav>

@@ -2,6 +2,7 @@
 import csv
 import io
 import os
+import re
 import sqlite3
 from datetime import date
 from functools import wraps
@@ -226,6 +227,24 @@ def excluir_entrega(entrega_id):
     db.execute("DELETE FROM entregas WHERE id = ?", (entrega_id,))
     db.commit()
     return redirect(url_for("detalhe", familia_id=row["familia_id"]))
+
+
+@app.route("/relatorio")
+@login_required
+def relatorio():
+    mes = request.args.get("mes", "").strip()
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", mes):
+        mes = date.today().strftime("%Y-%m")
+    linhas = get_db().execute(
+        """SELECT COALESCE(NULLIF(TRIM(f.bairro), ''), 'Sem bairro') AS bairro,
+                  COUNT(e.id) AS cestas,
+                  COUNT(DISTINCT f.id) AS familias
+           FROM entregas e JOIN familias f ON f.id = e.familia_id
+           WHERE substr(e.data, 1, 7) = ?
+           GROUP BY bairro ORDER BY cestas DESC, bairro COLLATE NOCASE""",
+        (mes,)).fetchall()
+    total = sum(l["cestas"] for l in linhas)
+    return render_template("relatorio.html", linhas=linhas, mes=mes, total=total)
 
 
 @app.route("/exportar.csv")

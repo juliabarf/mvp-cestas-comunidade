@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Relatório mensal</h1>
+</div>
+
+<form class="filtros" method="get">
+  <label class="cresce">Mês
+    <input type="month" name="mes" value="{{ mes }}">
+  </label>
+  <button type="submit">Ver mês</button>
+</form>
+
+{% if linhas %}
+<div class="rolagem">
+<table>
+  <thead><tr><th>Bairro</th><th>Cestas entregues</th><th>Famílias atendidas</th></tr></thead>
+  <tbody>
+  {% for l in linhas %}
+    <tr><td>{{ l.bairro }}</td><td>{{ l.cestas }}</td><td>{{ l.familias }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th>Total</th><th>{{ total }}</th><th></th></tr></tfoot>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhuma cesta registrada neste mês.</p>
+{% endif %}
+{% endblock %}

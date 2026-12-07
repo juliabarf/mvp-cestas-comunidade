@@ -3,6 +3,7 @@
 <section class="caixa estreita">
   <h1>Entrar</h1>
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Senha
       <input type="password" name="senha" autofocus required>
     </label>

@@ -6,17 +6,20 @@ import re
 from datetime import date
 from functools import wraps
 
-from flask import (Flask, Response, flash, redirect, render_template, request,
+from flask import (Flask, Response, abort, flash, redirect, render_template, request,
                    session, url_for)
 
 from db import close_db, get_db
-from validacao import ler_familia
+import seguranca
+from validacao import data_iso, ler_familia, ler_observacao
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "troque-esta-chave")
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", seguranca.CHAVE_PADRAO)
 app.config["DATABASE"] = os.environ.get("DATABASE", "cestas.db")
 app.teardown_appcontext(close_db)
-APP_PASSWORD = os.environ.get("APP_PASSWORD", "cestas123")
+APP_PASSWORD = os.environ.get("APP_PASSWORD", seguranca.SENHA_PADRAO)
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SEGURO") == "1"
+seguranca.init_app(app, APP_PASSWORD, app.config["SECRET_KEY"])
 
 def login_required(view):
     @wraps(view)
@@ -30,7 +33,8 @@ def login_required(view):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if request.form.get("senha") == APP_PASSWORD:
+        if seguranca.comparar(request.form.get("senha", ""), APP_PASSWORD):
+            session.clear()
             session["logado"] = True
             return redirect(url_for("index"))
         flash("Senha incorreta. Tente novamente.", "erro")
@@ -152,10 +156,15 @@ def excluir(familia_id):
 @app.post("/familias/<int:familia_id>/entregas")
 @login_required
 def registrar_entrega(familia_id):
-    data = request.form.get("data") or date.today().isoformat()
     db = get_db()
+    if db.execute("SELECT 1 FROM familias WHERE id = ?", (familia_id,)).fetchone() is None:
+        abort(404)
+    data = data_iso(request.form.get("data", "").strip())
+    if data is None:
+        flash("Data inválida. Use o formato AAAA-MM-DD.", "erro")
+        return redirect(url_for("detalhe", familia_id=familia_id))
     db.execute("INSERT INTO entregas (familia_id, data, observacao) VALUES (?, ?, ?)",
-               (familia_id, data, request.form.get("observacao", "").strip()))
+               (familia_id, data, ler_observacao(request.form)))
     db.commit()
     flash("Entrega registrada.", "ok")
     return redirect(url_for("detalhe", familia_id=familia_id))

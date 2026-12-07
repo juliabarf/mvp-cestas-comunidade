@@ -3,6 +3,7 @@
 <section class="caixa">
   <h1>{{ titulo }}</h1>
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nome do responsável
       <input name="responsavel" value="{{ familia.responsavel or '' }}" required>
     </label>
